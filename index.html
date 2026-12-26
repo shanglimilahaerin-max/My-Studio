@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>My Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section id="home" class="screen active" aria-label="Inicio">
+      <header class="brand">
+        <div class="sound-mark" aria-hidden="true">
+          <span class="wave"></span><span class="mic">🎙</span><span class="wave"></span>
+        </div>
+        <h1>MY STUDIO</h1>
+        <p class="tagline">Your voice Your Style</p>
+        <p class="welcome">Bienvenido a My Studio<br>tu app de grabación</p>
+      </header>
+
+      <div class="visualizer" aria-hidden="true">
+        <div class="visualizer-ring ring-one"></div>
+        <div class="visualizer-ring ring-two"></div>
+        <div class="visualizer-ring ring-three"></div>
+        <div class="visualizer-core"><span>♪</span></div>
+        <div class="visualizer-bars"></div>
+      </div>
+
+      <button class="start-button" id="start-recording">
+        <span aria-hidden="true">🎙</span> Start recording
+      </button>
+    </section>
+
+    <section id="recording" class="screen" aria-label="Recording">
+      <header class="page-heading">
+        <button class="back-button" data-go="home">‹ Volver</button>
+        <div><small>🎙 MY STUDIO</small><h2>Recording</h2></div>
+        <button class="save-button" id="save-project">Guardar</button>
+      </header>
+      <div class="placeholder-panel">
+        <div class="empty-wave">〰 〰 〰</div>
+        <h3>Tu espacio de grabación</h3>
+        <p>En el siguiente paso construiremos las pistas, la grabación multipista y la monitorización.</p>
+      </div>
+    </section>
+
+    <section id="projects" class="screen" aria-label="Proyectos">
+      <header class="page-heading">
+        <button class="back-button" data-go="home">‹ Volver</button>
+        <div><small>🎙 MY STUDIO</small><h2>Proyectos</h2></div>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+      </header>
+      <div class="projects-panel">
+        <h3>Mis Proyectos</h3>
+        <p class="empty-projects">Todavía no tienes proyectos guardados.</p>
+      </div>
+      <button class="start-button new-project" id="new-project">＋ Crear nuevo proyecto</button>
+    </section>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item selected" data-go="home"><span>⌂</span>Inicio</button>
+      <button class="nav-item" data-go="recording"><span>🎙</span>Recording</button>
+      <button class="nav-item" data-go="projects"><span>▣</span>Proyectos</button>
+    </nav>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
