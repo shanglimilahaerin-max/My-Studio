@@ -31,3 +31,10 @@ IMPORTANTE SOBRE TUS DATOS
 - MP3 es una mezcla estéreo renderizada de todas las pistas y sus posiciones. No aplica los presets FX; los efectos se mantienen apagados/no destructivos.
 - El cursor de edición visible sigue limitado a una ventana de 40 segundos; arrastra el cursor para definir dónde empieza la toma nueva.
 - El acceso al micrófono requiere permiso del navegador y HTTPS (GitHub Pages).
+
+
+Cursor y edición de tiempo
+- Toca o arrastra la regla de tiempo para mover el cursor rosa. También puedes arrastrar directamente la línea rosa.
+- Al reproducir, el cursor avanza en tiempo real. La reproducción comienza desde la posición actual del cursor y respeta las posiciones de las pistas.
+- Al grabar, el cursor avanza junto con la toma. Las nuevas tomas comienzan en la posición donde estaba el cursor al iniciar la grabación.
+- La línea de tiempo visible representa 40 segundos; el cursor se mantiene dentro de esa escala visual.

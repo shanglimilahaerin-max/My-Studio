@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const screens = ["homeScreen","recordScreen","projectsScreen"];
 let mediaStream=null, recorder=null, chunks=[], tracks=[], startedAt=0, elapsed=0, timerInterval=null;
 let liveAnalyser=null, liveContext=null, animationFrame=null, playSources=[], playbackContext=null, isPlaying=false;
-let dbPromise=null, activeProjectId=null, recordingOffset=0, pendingTrackName=null;
+let dbPromise=null, activeProjectId=null, recordingOffset=0, pendingTrackName=null, cursorAnimationFrame=null, playbackStartedAt=0, playbackStartCursor=0;
 const timelineDuration=40;
 const uid=()=>`p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,8)}`;
 function showScreen(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));if(id==="homeScreen")$("navHome").classList.add("active");if(id==="recordScreen")$("navRecord").classList.add("active");if(id==="projectsScreen")$("navProjects").classList.add("active")}
@@ -30,8 +30,19 @@ function renderTracks(){
 function makeWaveform(el,peaks){if(!peaks?.length)return;el.innerHTML="";const c=document.createElement("canvas");c.width=600;c.height=76;c.style.cssText="width:100%;height:100%;display:block";el.appendChild(c);const ctx=c.getContext("2d");ctx.fillStyle="#ff78b6";const step=c.width/peaks.length;peaks.forEach((v,i)=>ctx.fillRect(i*step,38-Math.max(2,v*65)/2,Math.max(1,step*.65),Math.max(2,v*65)))}
 function startClipDrag(e,i,wave){if(e.target.closest("button"))return;e.preventDefault();wave.setPointerCapture(e.pointerId);wave.classList.add("dragging");const x=e.clientX,off=tracks[i].offset||0,rect=wave.parentElement.getBoundingClientRect();const move=ev=>{const d=(ev.clientX-x)/rect.width*timelineDuration;tracks[i].offset=Math.max(0,Math.min(timelineDuration-1,off+d));wave.parentElement.querySelector(".clip-offset").textContent="Inicio: "+fmt(tracks[i].offset*1000);const l=Math.min(90,tracks[i].offset/timelineDuration*100);wave.style.marginLeft=l+"%";wave.style.width=Math.max(10,100-l)+"%"};const up=()=>{wave.classList.remove("dragging");wave.removeEventListener("pointermove",move);wave.removeEventListener("pointerup",up);wave.removeEventListener("pointercancel",up);persistProject();toast("Posición actualizada")};wave.addEventListener("pointermove",move);wave.addEventListener("pointerup",up);wave.addEventListener("pointercancel",up)}
 function seekFromEvent(e){const r=$("timeline").getBoundingClientRect();updatePlayhead((e.clientX-r.left)/r.width)}
-$("ruler").addEventListener("pointerdown",e=>{seekFromEvent(e);$("ruler").setPointerCapture?.(e.pointerId)});$("ruler").addEventListener("pointermove",e=>{if(e.buttons)seekFromEvent(e)});
-$("playhead").addEventListener("pointerdown",e=>{e.preventDefault();$("playhead").setPointerCapture(e.pointerId)});$("playhead").addEventListener("pointermove",e=>{if(e.buttons)seekFromEvent(e)});
+let cursorDragging=false;
+$("timeline").addEventListener("pointerdown",e=>{
+ if(e.target.closest(".tracks"))return;
+ e.preventDefault();cursorDragging=true;seekFromEvent(e);$("timeline").setPointerCapture(e.pointerId);
+});
+$("timeline").addEventListener("pointermove",e=>{if(cursorDragging)seekFromEvent(e)});
+function endCursorDrag(){cursorDragging=false}
+$("timeline").addEventListener("pointerup",endCursorDrag);
+$("timeline").addEventListener("pointercancel",endCursorDrag);
+$("playhead").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();cursorDragging=true;seekFromEvent(e);$("playhead").setPointerCapture(e.pointerId)});
+$("playhead").addEventListener("pointermove",e=>{if(cursorDragging)seekFromEvent(e)});
+$("playhead").addEventListener("pointerup",endCursorDrag);
+$("playhead").addEventListener("pointercancel",endCursorDrag);
 function getPeaks(analyser){const data=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(data);const peaks=[],count=100,step=Math.floor(data.length/count);for(let i=0;i<count;i++){let max=0;for(let j=0;j<step;j++)max=Math.max(max,Math.abs(data[i*step+j]-128)/128);peaks.push(max)}return peaks}
 function drawLive(){if(!recorder||recorder.state!=="recording"||!liveAnalyser)return;const wave=$("tracks").querySelector(".wave");if(wave){const peaks=getPeaks(liveAnalyser);makeWaveform(wave,peaks)}animationFrame=requestAnimationFrame(drawLive)}
 async function startRecording(){
@@ -43,8 +54,9 @@ async function startRecording(){
   chunks=[];recordingOffset=currentCursorSeconds();recorder=new MediaRecorder(mediaStream);
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   recorder.onstop=async()=>{
-   cancelAnimationFrame(animationFrame);clearInterval(timerInterval);
+   cancelAnimationFrame(animationFrame);cancelAnimationFrame(cursorAnimationFrame);clearInterval(timerInterval);
    const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"}),duration=Date.now()-startedAt,peaks=liveAnalyser?getPeaks(liveAnalyser):[];
+   updatePlayhead((recordingOffset+duration/1000)/timelineDuration);
    const name=pendingTrackName||`Pista ${tracks.length+1}`;pendingTrackName=null;
    tracks.push({id:uid(),name,duration,blob,url:URL.createObjectURL(blob),offset:recordingOffset,peaks});
    renderTracks();setStatus("TOMA GUARDADA · AUDIO DRY",false);$("recordBtn").textContent="●";
@@ -52,18 +64,26 @@ async function startRecording(){
    await persistProject();toast("Toma guardada sin efectos. La toma anterior se conserva.");
   };
   recorder.start(250);startedAt=Date.now();elapsed=0;clearInterval(timerInterval);$("timer").textContent="00:00";
-  timerInterval=setInterval(()=>{elapsed=Date.now()-startedAt;$("timer").textContent=fmt(elapsed)},200);
+  timerInterval=setInterval(()=>{elapsed=Date.now()-startedAt;$("timer").textContent=fmt(elapsed);updatePlayhead((recordingOffset+elapsed/1000)/timelineDuration)},100);
   $("recordBtn").textContent="Ⅱ";setStatus("GRABANDO · TOMA NUEVA",true);drawLive();toast("Grabación iniciada · pista seca");
  }catch(err){toast(err.message||"No se pudo iniciar la grabación");setStatus("LISTO PARA GRABAR",false)}
 }
-function stopPlayback(){isPlaying=false;playSources.forEach(s=>{try{s.stop()}catch{}});playSources=[];if(playbackContext){playbackContext.close().catch(()=>{});playbackContext=null}setStatus("LISTO PARA GRABAR",false);$("playBtn").textContent="▶"}
+function stopPlayback(){isPlaying=false;cancelAnimationFrame(cursorAnimationFrame);playSources.forEach(s=>{try{s.stop()}catch{}});playSources=[];if(playbackContext){playbackContext.close().catch(()=>{});playbackContext=null}setStatus("LISTO PARA GRABAR",false);$("playBtn").textContent="▶"}
 async function playTracks(){
  if(!tracks.length){toast("Graba una toma primero");return}if(isPlaying){stopPlayback();return}
  try{
-  const ctx=new(window.AudioContext||window.webkitAudioContext)();playbackContext=ctx;await ctx.resume();isPlaying=true;$("playBtn").textContent="Ⅱ";setStatus("REPRODUCIENDO",true);
-  const when=ctx.currentTime+.1;let end=0;
-  for(const t of tracks){const b=await ctx.decodeAudioData(await t.blob.arrayBuffer());const src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);const offset=Math.max(0,t.offset||0);src.start(when+offset);playSources.push(src);end=Math.max(end,offset+b.duration)}
-  setTimeout(()=>{if(isPlaying)stopPlayback()},end*1000+300);
+  const startCursor=currentCursorSeconds(),ctx=new(window.AudioContext||window.webkitAudioContext)();playbackContext=ctx;await ctx.resume();
+  const decoded=[];for(const t of tracks)decoded.push({track:t,buffer:await ctx.decodeAudioData(await t.blob.arrayBuffer())});
+  isPlaying=true;playbackStartCursor=startCursor;playbackStartedAt=ctx.currentTime+.1;$("playBtn").textContent="Ⅱ";setStatus("REPRODUCIENDO",true);
+  let end=startCursor;
+  for(const {track,buffer} of decoded){
+   const offset=Math.max(0,track.offset||0),clipEnd=offset+buffer.duration;end=Math.max(end,clipEnd);
+   if(clipEnd<=startCursor)continue;
+   const src=ctx.createBufferSource();src.buffer=buffer;src.connect(ctx.destination);
+   src.start(playbackStartedAt+Math.max(0,offset-startCursor),Math.max(0,startCursor-offset));playSources.push(src);
+  }
+  const tick=()=>{if(!isPlaying||!playbackContext)return;const seconds=playbackStartCursor+Math.max(0,ctx.currentTime-playbackStartedAt);updatePlayhead(seconds/timelineDuration);if(seconds>=end){stopPlayback();updatePlayhead(end/timelineDuration);return}cursorAnimationFrame=requestAnimationFrame(tick)};
+  cursorAnimationFrame=requestAnimationFrame(tick);
  }catch(e){stopPlayback();toast("No se pudo reproducir la mezcla")}
 }
 function db(){

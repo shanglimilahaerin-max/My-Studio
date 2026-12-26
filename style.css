@@ -18,3 +18,11 @@
 .project-card button{font-size:9px;padding:8px 7px}
 .bottom-actions button:disabled{opacity:.6}
 @media(max-width:420px){.project-card{display:block}.project-buttons{justify-content:flex-start;margin-top:10px}.bottom-actions button{font-size:10px}}
+/* Cabezal de reproducción: arrastrable con dedo o ratón. */
+.playhead{pointer-events:auto;touch-action:none;z-index:6}
+.timeline{touch-action:pan-y}
+.ruler{touch-action:none}
+/* Cabezal de reproducción: arrastrable con dedo o ratón. */
+.playhead{pointer-events:auto;touch-action:none;z-index:6}
+.timeline{touch-action:pan-y}
+.ruler{touch-action:none}
