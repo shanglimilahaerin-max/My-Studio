@@ -46,11 +46,11 @@
 
       <div class="section-line"><h3>Pistas</h3><button class="text-btn" id="addTrackText">＋ Añadir pista</button></div>
       <div class="timeline card">
-        <div class="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span></div>
-        <div id="tracks" class="tracks">
+        <div class="ruler" id="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span></div>
+        <div id="tracks" class="tracks" aria-label="Carriles de audio">
           <div class="empty-tracks">Tus pistas aparecerán aquí.<br><small>Pulsa ● para grabar tu primera toma.</small></div>
         </div>
-        <div class="playhead"></div>
+        <div class="playhead" id="playhead" title="Arrastra para mover el cursor"></div>
       </div>
 
       <div class="section-line"><h3>Monitorización</h3><span class="pill">EN VIVO</span></div>
@@ -60,13 +60,27 @@
         <p class="hint">Los audífonos Bluetooth pueden introducir retraso al escuchar tu voz. La grabación se guarda sin ese procesamiento.</p>
       </div>
 
+      <div class="section-line"><h3>Mis FX personalizados</h3><button class="text-btn" id="newFxBtn">＋ Crear FX</button></div>
+      <div class="custom-fx card">
+        <div class="fx-builder">
+          <input id="fxName" maxlength="32" placeholder="Nombre de tu efecto (ej. Voz brillante)">
+          <div class="fx-knobs">
+            <label>Reverb <input id="customReverb" type="range" min="0" max="100" value="0"><output>0%</output></label>
+            <label>Delay <input id="customDelay" type="range" min="0" max="100" value="0"><output>0%</output></label>
+            <label>Chorus <input id="customChorus" type="range" min="0" max="100" value="0"><output>0%</output></label>
+            <label>Eco <input id="customEcho" type="range" min="0" max="100" value="0"><output>0%</output></label>
+          </div>
+          <button class="secondary wide" id="saveFxBtn">Guardar mi FX</button>
+        </div>
+        <div id="fxPresets" class="fx-presets"><small class="hint">Crea y guarda tus propias combinaciones de efectos.</small></div>
+      </div>
       <div class="section-line"><h3>Efectos de monitorización</h3><span class="pill off">DESACTIVADOS</span></div>
       <div class="effects card">
         <div class="effect-row"><label for="reverb">Reverb</label><input id="reverb" type="range" min="0" max="100" value="0"><output>0%</output></div>
         <div class="effect-row"><label for="delay">Delay</label><input id="delay" type="range" min="0" max="100" value="0"><output>0%</output></div>
         <div class="effect-row"><label for="chorus">Chorus</label><input id="chorus" type="range" min="0" max="100" value="0"><output>0%</output></div>
         <div class="effect-row"><label for="pitch">Pitch</label><input id="pitch" type="range" min="0" max="100" value="0"><output>0%</output></div>
-        <p class="hint">Estos controles son de diseño en esta versión; todavía no procesan el audio.</p>
+        <p class="hint">Los FX personalizados se guardan como ajustes reutilizables. La señal original grabada permanece seca, sin efectos.</p>
       </div>
       <div class="bottom-actions"><button class="secondary" id="saveBtn">Guardar proyecto</button><button class="primary" id="exportBtn">Exportar toma</button></div>
       <p class="footnote">Consejo: permite el acceso al micrófono cuando el navegador lo solicite. Usa HTTPS (GitHub Pages) para grabar.</p>
