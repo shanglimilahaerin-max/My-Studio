@@ -1,6 +1,33 @@
-MY STUDIO - prototipo inicial de interfaz
+MY STUDIO — ACTUALIZACIÓN MULTIPISTA
 
-Abre index.html en un navegador para probar la navegación.
-Para publicar: sube estos archivos a un repositorio de GitHub y activa GitHub Pages desde Settings > Pages > Deploy from a branch.
+CONTENIDO
+- index.html, app.js, style.css
+- icon.svg (icono rosa con micrófono-corazón)
+- README.txt
 
-Esta primera versión es solo la estructura visual y navegación. Aún no graba ni guarda audio.
+NOVEDADES
+- Campo de letra dentro de Recording; se guarda automáticamente con cada proyecto.
+- Biblioteca de varios proyectos: abrir, renombrar y borrar.
+- Cada grabación crea una toma nueva e independiente; las anteriores no se sobrescriben.
+- La nueva toma comienza en la posición del cursor de reproducción.
+- Pistas con nombre editable y desplazamiento horizontal.
+- Exportación de mezcla completa a MP3 estéreo mediante lamejs.
+- Las tomas se capturan desde el micrófono sin insertar efectos; FX empiezan en cero y no se imprimen en la grabación.
+- Se conserva la interfaz, forma de onda, monitorización, controles y presets FX existentes.
+
+INSTALACIÓN DESDE ANDROID
+1. Descarga y descomprime mystudio-update.zip.
+2. Abre tu repositorio de GitHub en Chrome.
+3. Entra en cada archivo index.html, app.js y style.css; usa Editar (icono lápiz) o Add file > Upload files para reemplazarlos.
+4. Sube también icon.svg. Puedes subir los cuatro archivos juntos desde Upload files y confirmar Commit changes.
+5. No borres otros archivos del repositorio que no estén en este paquete.
+6. Espera a que GitHub Pages termine de publicar. Abre la URL HTTPS y recarga la página.
+
+IMPORTANTE SOBRE TUS DATOS
+- La biblioteca de proyectos se guarda en IndexedDB del navegador y dispositivo. No se sincroniza automáticamente con GitHub ni con otros teléfonos.
+- Esta versión conserva el formato de almacenamiento anterior de MyStudioDB y actualiza la base de datos sin borrar el almacén existente. El proyecto anterior guardado con id "current" seguirá apareciendo.
+- Antes de borrar datos del navegador, exporta las mezclas importantes.
+- MP3 usa la biblioteca lamejs desde CDN; para exportar MP3 el dispositivo necesita conexión a Internet. La grabación y edición local no dependen de ese codificador.
+- MP3 es una mezcla estéreo renderizada de todas las pistas y sus posiciones. No aplica los presets FX; los efectos se mantienen apagados/no destructivos.
+- El cursor de edición visible sigue limitado a una ventana de 40 segundos; arrastra el cursor para definir dónde empieza la toma nueva.
+- El acceso al micrófono requiere permiso del navegador y HTTPS (GitHub Pages).
