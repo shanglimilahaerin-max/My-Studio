@@ -1,0 +1,36 @@
+const $=id=>document.getElementById(id);
+const screens=["homeScreen","recordScreen","projectsScreen"];
+let mediaStream=null, recorder=null, chunks=[], tracks=[], startedAt=0, elapsed=0, timerInterval=null, isPlaying=false;
+let dbPromise;
+function showScreen(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));if(id==="homeScreen")$("navHome").classList.add("active");if(id==="recordScreen")$("navRecord").classList.add("active");if(id==="projectsScreen")$("navProjects").classList.add("active");}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function fmt(ms){let s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function updateTimer(){elapsed=Date.now()-startedAt;$("timer").textContent=fmt(elapsed)}
+function setStatus(txt,active=false){$("statusText").textContent=txt;$("liveDot").classList.toggle("active",active)}
+function openRecording(){showScreen("recordScreen");if(!tracks.length)renderTracks()}
+function renderTracks(){const root=$("tracks");$("trackCount").textContent=tracks.length+" pista"+(tracks.length===1?"":"s");if(!tracks.length){root.innerHTML='<div class="empty-tracks">Tus pistas aparecerán aquí.<br><small>Pulsa ● para grabar tu primera toma.</small></div>';return}root.innerHTML="";tracks.forEach((t,i)=>{const el=document.createElement("div");el.className="track";el.innerHTML=`<div class="track-info"><b>${escapeHtml(t.name)}</b><small>${fmt(t.duration||0)} · Audio</small></div><div class="wave" title="Toma ${i+1}"></div>`;root.appendChild(el)})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function startRecording(){
+ if(recorder&&recorder.state==="recording"){recorder.stop();return}
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Este navegador no permite acceder al micrófono. Abre My Studio desde GitHub Pages (HTTPS).");
+  mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  chunks=[];recorder=new MediaRecorder(mediaStream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});const duration=Date.now()-startedAt;const track={name:"Pista "+(tracks.length+1),duration,blob,url:URL.createObjectURL(blob)};tracks.push(track);renderTracks();setStatus("TOMA GUARDADA",false);$("recordBtn").textContent="●";mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;await persistProject();toast("Toma grabada y guardada localmente")};
+  recorder.start();startedAt=Date.now();elapsed=0;clearInterval(timerInterval);timerInterval=setInterval(updateTimer,250);$("recordBtn").textContent="Ⅱ";setStatus("GRABANDO",true);toast("Grabación iniciada · audio original limpio");
+ }catch(err){toast(err.message||"No se pudo iniciar la grabación");setStatus("LISTO PARA GRABAR",false)}
+}
+function stopPlayback(){isPlaying=false;setStatus("LISTO PARA GRABAR",false);$("playBtn").textContent="▶"}
+async function playTracks(){if(!tracks.length){toast("Graba una toma primero");return}if(isPlaying){stopPlayback();return}isPlaying=true;$("playBtn").textContent="Ⅱ";setStatus("REPRODUCIENDO",true);let i=0;const playNext=()=>{if(!isPlaying||i>=tracks.length){stopPlayback();return}const a=new Audio(tracks[i++].url);a.onended=playNext;a.play().catch(()=>{stopPlayback();toast("No se pudo reproducir el audio")})};playNext()}
+function db(){if(!("indexedDB"in window))return Promise.resolve(null);if(!dbPromise)dbPromise=new Promise(resolve=>{const req=indexedDB.open("MyStudioDB",1);req.onupgradeneeded=()=>req.result.createObjectStore("projects",{keyPath:"id"});req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null)});return dbPromise}
+async function persistProject(){const database=await db();if(!database)return;const project={id:"current",name:$("projectName").value||"Nuevo proyecto",updated:Date.now(),tracks:tracks.map(t=>({name:t.name,duration:t.duration,blob:t.blob}))};await new Promise(resolve=>{const tx=database.transaction("projects","readwrite");tx.objectStore("projects").put(project);tx.oncomplete=resolve;tx.onerror=resolve});$("saveState").textContent="● Guardado local"}
+async function loadProjects(){const database=await db();const list=$("projectList");if(!database){list.innerHTML='<p class="muted">El almacenamiento local no está disponible en este navegador.</p>';return}const all=await new Promise(resolve=>{const r=database.transaction("projects").objectStore("projects").getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>resolve([])});list.innerHTML="";if(!all.length){list.innerHTML='<p class="muted">Todavía no tienes proyectos guardados.</p>';return}all.forEach(p=>{const el=document.createElement("div");el.className="project-card";el.innerHTML=`<div><b>${escapeHtml(p.name)}</b><small>${p.tracks.length} pista(s) · ${new Date(p.updated).toLocaleDateString()}</small></div><button>ABRIR</button>`;el.querySelector("button").onclick=()=>{tracks=p.tracks.map((t,i)=>({...t,url:URL.createObjectURL(t.blob)}));$("projectName").value=p.name;renderTracks();openRecording();toast("Proyecto abierto")};list.appendChild(el)})}
+async function exportTrack(){if(!tracks.length){toast("No hay tomas para exportar");return}const t=tracks[tracks.length-1];const a=document.createElement("a");a.href=t.url;a.download=(($("projectName").value||"my-studio").replace(/[^a-z0-9-_]/gi,"_"))+"-"+tracks.length+".webm";a.click();toast("Toma exportada en formato WebM")}
+$("startBtn").onclick=openRecording;$("backHome").onclick=()=>showScreen("homeScreen");$("backProjects").onclick=()=>showScreen("homeScreen");$("projectsBtn").onclick=async()=>{showScreen("projectsScreen");await loadProjects()};$("newProjectBtn").onclick=()=>{tracks=[];$("projectName").value="Nuevo proyecto";renderTracks();openRecording()};$("navHome").onclick=()=>showScreen("homeScreen");$("navRecord").onclick=openRecording;$("navProjects").onclick=async()=>{showScreen("projectsScreen");await loadProjects()};
+$("recordBtn").onclick=startRecording;$("stopBtn").onclick=()=>{if(recorder&&recorder.state==="recording")recorder.stop();clearInterval(timerInterval);stopPlayback();$("timer").textContent=fmt(elapsed)};$("playBtn").onclick=playTracks;
+$("addTrackBtn").onclick=$("addTrackText").onclick=()=>{toast("Pulsa ● para grabar una nueva pista independiente")};
+$("saveBtn").onclick=async()=>{await persistProject();toast("Proyecto guardado en este dispositivo")};$("projectName").onchange=persistProject;$("exportBtn").onclick=exportTrack;
+$("monitorToggle").onchange=e=>{toast(e.target.checked?"Monitorización activada":"Monitorización desactivada; la grabación sigue funcionando")};
+["reverb","delay","chorus","pitch"].forEach(id=>$(id).oninput=e=>e.target.nextElementSibling.value=e.target.value+"%");
+$("settingsBtn").onclick=()=>toast("Los ajustes generales llegarán en una próxima versión");$("projectMenu").onclick=()=>toast("Cambia el nombre del proyecto tocando su título");
+renderTracks();

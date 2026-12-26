@@ -2,68 +2,84 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff">
   <title>My Studio</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app-shell">
-    <section id="home" class="screen active" aria-label="Inicio">
-      <header class="brand">
-        <div class="sound-mark" aria-hidden="true">
-          <span class="wave"></span><span class="mic">🎙</span><span class="wave"></span>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="My Studio"><span class="brand-mark">M</span><span>MY <b>STUDIO</b></span></a>
+    <button class="icon-btn" id="settingsBtn" aria-label="Ajustes">⚙</button>
+  </header>
+
+  <main>
+    <section id="homeScreen" class="screen">
+      <div class="welcome">
+        <p class="eyebrow">TU ESPACIO CREATIVO</p>
+        <h1>Your voice.<br><span>Your Style.</span></h1>
+        <p class="muted">Todo empieza con tu voz.</p>
+      </div>
+      <div class="visualizer"><div class="visualizer-inner"><span>♪</span><small>MY STUDIO</small></div></div>
+      <button class="primary wide" id="startBtn">● &nbsp; Start recording</button>
+      <button class="secondary wide" id="projectsBtn">Mis proyectos</button>
+    </section>
+
+    <section id="recordScreen" class="screen hidden">
+      <div class="screen-heading">
+        <button class="back-btn" id="backHome">‹</button>
+        <div><p class="eyebrow">ESTUDIO DE GRABACIÓN</p><h2>Recording</h2></div>
+        <button class="icon-btn" id="projectMenu" aria-label="Opciones">•••</button>
+      </div>
+      <div class="project-name"><input id="projectName" value="Nuevo proyecto" maxlength="50" aria-label="Nombre del proyecto"><span class="save-state" id="saveState">● Local</span></div>
+
+      <div class="transport card">
+        <div class="transport-top"><span class="live-dot" id="liveDot"></span><span id="statusText">LISTO PARA GRABAR</span><strong id="timer">00:00</strong></div>
+        <div class="transport-controls">
+          <button class="round-control" id="playBtn" title="Reproducir">▶</button>
+          <button class="record-control" id="recordBtn" title="Grabar">●</button>
+          <button class="round-control" id="stopBtn" title="Detener">■</button>
+          <button class="round-control" id="addTrackBtn" title="Añadir pista">＋</button>
         </div>
-        <h1>MY STUDIO</h1>
-        <p class="tagline">Your voice Your Style</p>
-        <p class="welcome">Bienvenido a My Studio<br>tu app de grabación</p>
-      </header>
-
-      <div class="visualizer" aria-hidden="true">
-        <div class="visualizer-ring ring-one"></div>
-        <div class="visualizer-ring ring-two"></div>
-        <div class="visualizer-ring ring-three"></div>
-        <div class="visualizer-core"><span>♪</span></div>
-        <div class="visualizer-bars"></div>
+        <div class="transport-foot"><span>GRABACIÓN MULTIPISTA</span><span id="trackCount">0 pistas</span></div>
       </div>
 
-      <button class="start-button" id="start-recording">
-        <span aria-hidden="true">🎙</span> Start recording
-      </button>
-    </section>
-
-    <section id="recording" class="screen" aria-label="Recording">
-      <header class="page-heading">
-        <button class="back-button" data-go="home">‹ Volver</button>
-        <div><small>🎙 MY STUDIO</small><h2>Recording</h2></div>
-        <button class="save-button" id="save-project">Guardar</button>
-      </header>
-      <div class="placeholder-panel">
-        <div class="empty-wave">〰 〰 〰</div>
-        <h3>Tu espacio de grabación</h3>
-        <p>En el siguiente paso construiremos las pistas, la grabación multipista y la monitorización.</p>
+      <div class="section-line"><h3>Pistas</h3><button class="text-btn" id="addTrackText">＋ Añadir pista</button></div>
+      <div class="timeline card">
+        <div class="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span></div>
+        <div id="tracks" class="tracks">
+          <div class="empty-tracks">Tus pistas aparecerán aquí.<br><small>Pulsa ● para grabar tu primera toma.</small></div>
+        </div>
+        <div class="playhead"></div>
       </div>
-    </section>
 
-    <section id="projects" class="screen" aria-label="Proyectos">
-      <header class="page-heading">
-        <button class="back-button" data-go="home">‹ Volver</button>
-        <div><small>🎙 MY STUDIO</small><h2>Proyectos</h2></div>
-        <span class="search-icon" aria-hidden="true">⌕</span>
-      </header>
-      <div class="projects-panel">
-        <h3>Mis Proyectos</h3>
-        <p class="empty-projects">Todavía no tienes proyectos guardados.</p>
+      <div class="section-line"><h3>Monitorización</h3><span class="pill">EN VIVO</span></div>
+      <div class="monitor card">
+        <div class="monitor-row"><div><b>Escuchar micrófono</b><small>Independiente de la grabación</small></div><label class="switch"><input type="checkbox" id="monitorToggle"><span></span></label></div>
+        <div class="monitor-row"><div><b>Modo de escucha</b><small>El archivo original siempre queda limpio</small></div><select id="monitorMode"><option value="clean">Voz limpia</option><option value="fx">Voz con efectos (próximamente)</option></select></div>
+        <p class="hint">Los audífonos Bluetooth pueden introducir retraso al escuchar tu voz. La grabación se guarda sin ese procesamiento.</p>
       </div>
-      <button class="start-button new-project" id="new-project">＋ Crear nuevo proyecto</button>
+
+      <div class="section-line"><h3>Efectos de monitorización</h3><span class="pill off">DESACTIVADOS</span></div>
+      <div class="effects card">
+        <div class="effect-row"><label for="reverb">Reverb</label><input id="reverb" type="range" min="0" max="100" value="0"><output>0%</output></div>
+        <div class="effect-row"><label for="delay">Delay</label><input id="delay" type="range" min="0" max="100" value="0"><output>0%</output></div>
+        <div class="effect-row"><label for="chorus">Chorus</label><input id="chorus" type="range" min="0" max="100" value="0"><output>0%</output></div>
+        <div class="effect-row"><label for="pitch">Pitch</label><input id="pitch" type="range" min="0" max="100" value="0"><output>0%</output></div>
+        <p class="hint">Estos controles son de diseño en esta versión; todavía no procesan el audio.</p>
+      </div>
+      <div class="bottom-actions"><button class="secondary" id="saveBtn">Guardar proyecto</button><button class="primary" id="exportBtn">Exportar toma</button></div>
+      <p class="footnote">Consejo: permite el acceso al micrófono cuando el navegador lo solicite. Usa HTTPS (GitHub Pages) para grabar.</p>
     </section>
 
-    <nav class="bottom-nav" aria-label="Navegación principal">
-      <button class="nav-item selected" data-go="home"><span>⌂</span>Inicio</button>
-      <button class="nav-item" data-go="recording"><span>🎙</span>Recording</button>
-      <button class="nav-item" data-go="projects"><span>▣</span>Proyectos</button>
-    </nav>
+    <section id="projectsScreen" class="screen hidden">
+      <div class="screen-heading"><button class="back-btn" id="backProjects">‹</button><div><p class="eyebrow">TU BIBLIOTECA</p><h2>Mis proyectos</h2></div></div>
+      <div id="projectList" class="project-list"><p class="muted">Todavía no tienes proyectos guardados.</p></div>
+      <button class="primary wide" id="newProjectBtn">＋ Nuevo proyecto</button>
+    </section>
   </main>
-  <script src="script.js"></script>
+  <nav class="bottom-nav"><button class="nav-item active" id="navHome">⌂<small>Inicio</small></button><button class="nav-item" id="navRecord">◉<small>Recording</small></button><button class="nav-item" id="navProjects">▤<small>Proyectos</small></button></nav>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
 </body>
 </html>
